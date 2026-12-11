@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestionale Assistenze</title>
+<style>
+:root{--blu:#1f4e79;--blu2:#2e75b6;--bg:#f3f5f8;--bordo:#d5dbe3;--testo:#1d2733;--grigio:#6b7785;--rosso:#c0392b;--giallo:#d68910;--verde:#1e8449}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--testo);font-size:15px}
+header{background:var(--blu);color:#fff;display:flex;align-items:center;gap:16px;padding:0 16px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:12px 0}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav button{background:none;border:0;color:#cfe0f1;padding:14px 12px;font-size:15px;cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:#fff;border-bottom-color:#fff}
+main{max-width:1150px;margin:0 auto;padding:16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar input[type=search]{flex:1;min-width:180px}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--bordo);border-radius:6px;background:#fff;width:100%;color:inherit}
+textarea{min-height:70px;resize:vertical}
+input[type=checkbox]{width:auto}
+button.b{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--blu2);background:var(--blu2);color:#fff;cursor:pointer;white-space:nowrap}
+button.b.sec{background:#fff;color:var(--blu2)}
+button.b.del{background:#fff;color:var(--rosso);border-color:var(--rosso)}
+button.b.sm{padding:4px 10px;font-size:13px}
+.card{background:#fff;border:1px solid var(--bordo);border-radius:8px;padding:14px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 10px}
+.wrap{overflow-x:auto;border:1px solid var(--bordo);border-radius:8px;background:#fff}
+table.t{width:100%;border-collapse:collapse}
+table.t th,table.t td{text-align:left;padding:8px;border-bottom:1px solid var(--bordo);vertical-align:top}
+table.t th{font-size:12px;text-transform:uppercase;color:var(--grigio);font-weight:600;white-space:nowrap}
+table.t tr:last-child td{border-bottom:0}
+table.t tr.cl{cursor:pointer}
+table.t tr.cl:hover td{background:#eef4fb}
+a{color:var(--blu2)}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.b-r{background:var(--rosso)}.b-g{background:var(--giallo)}.b-v{background:var(--verde)}.b-n{background:#8795a5}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--bordo);border-radius:8px;padding:12px}
+.stat b{display:block;font-size:26px}
+.stat span{color:var(--grigio);font-size:13px}
+.muted{color:var(--grigio);font-size:13px}
+.empty{padding:22px;text-align:center;color:var(--grigio)}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 18px}
+.info div span{display:block;font-size:12px;color:var(--grigio)}
+.avviso{border-color:var(--giallo);background:#fff8e6}
+#modal{position:fixed;inset:0;background:rgba(20,30,45,.5);display:none;align-items:flex-start;justify-content:center;padding:20px 10px;overflow:auto;z-index:20}
+#modal.on{display:flex}
+.mbox{background:#fff;border-radius:10px;width:100%;max-width:880px;padding:18px}
+.mbox h2{margin:0 0 14px;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 14px}
+.grid .full{grid-column:1/-1}
+.grid label{display:block;font-size:12px;color:var(--grigio);margin-bottom:3px;font-weight:600}
+.grid4{grid-template-columns:repeat(4,1fr)}
+fieldset{border:1px solid var(--bordo);border-radius:8px;margin:14px 0 0;padding:10px 12px}
+legend{font-weight:600;font-size:13px;padding:0 6px}
+.mact{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.mact .sx{margin-right:auto}
+canvas.firma{border:1px dashed var(--grigio);border-radius:6px;width:100%;height:160px;touch-action:none;background:#fff;display:block}
+table.mat{width:100%;border-collapse:collapse}
+table.mat td{padding:3px}
+table.mat input{padding:6px}
+#impPanel{display:none;margin-top:8px}
+@media (max-width:700px){.grid,.grid4{grid-template-columns:1fr 1fr}nav button{padding:10px 8px;font-size:14px}}
+@media (max-width:460px){.grid{grid-template-columns:1fr}}
+#stampa{display:none}
+#stampa .rh{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px}
+#stampa table{width:100%;border-collapse:collapse;margin:4px 0}
+#stampa td,#stampa th{border:1px solid #888;padding:4px 6px;font-size:10pt;text-align:left;vertical-align:top;white-space:pre-wrap}
+#stampa h3{font-size:10.5pt;margin:10px 0 3px;background:#e8e8e8;padding:3px 6px}
+#stampa .firme{display:flex;gap:30px;margin-top:22px}
+#stampa .firme div{flex:1;border-top:1px solid #000;padding-top:4px;font-size:9pt;min-height:90px}
+#stampa .firme img{max-height:80px;max-width:100%;display:block;margin-top:4px}
+@media print{
+  @page{margin:12mm}
+  body.stampa > *:not(#stampa){display:none!important}
+  body.stampa #stampa{display:block}
+  body{background:#fff;font-size:10.5pt}
+}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2733;color:#fff;padding:10px 16px;border-radius:6px;z-index:30;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔧 Gestionale Assistenze</h1>
+  <nav>
+    <button data-v="scadenze" onclick="vai('scadenze')">Scadenze</button>
+    <button data-v="clienti" onclick="vai('clienti')">Clienti</button>
+    <button data-v="impianti" onclick="vai('impianti')">Impianti</button>
+    <button data-v="interventi" onclick="vai('interventi')">Interventi</button>
+    <button data-v="impostazioni" onclick="vai('impostazioni')">Impostazioni</button>
+  </nav>
+</header>
+<main><div class="empty">Caricamento…</div></main>
+<div id="modal"><div class="mbox" id="mbox"></div></div>
+<div id="stampa"></div>
+<datalist id="dl-tecnici"></datalist>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ ARCHIVIO DATI (IndexedDB, con riserva localStorage) ============ */
+const NOME_DB='gestionale_assistenze', CHIAVE='db';
+let MODO='indexeddb', _idb=null;
+function vuoto(){return{versione:1,azienda:{ragione:'',indirizzo:'',piva:'',telefono:'',email:'',abilitazione:''},tecnici:[],clienti:[],impianti:[],interventi:[],numeri:{},ultimoBackup:null}}
+let db=vuoto();
+function apriIdb(){
+  if(_idb) return Promise.resolve(_idb);
+  return new Promise((res,rej)=>{
+    const r=indexedDB.open(NOME_DB,1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('dati');
+    r.onsuccess=()=>{_idb=r.result;res(_idb)};
+    r.onerror=()=>rej(r.error);
+  });
+}
+async function carica(){
+  try{
+    const d=await apriIdb();
+    const v=await new Promise((res,rej)=>{const q=d.transaction('dati').objectStore('dati').get(CHIAVE);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+    if(v) return Object.assign(vuoto(),v);
+  }catch(e){MODO='localStorage'}
+  try{const s=localStorage.getItem(NOME_DB);if(s)return Object.assign(vuoto(),JSON.parse(s))}catch(e){}
+  return vuoto();
+}
+async function salva(){
+  try{
+    if(MODO==='indexeddb'){
+      const d=await apriIdb();
+      await new Promise((res,rej)=>{const t=d.transaction('dati','readwrite');t.objectStore('dati').put(JSON.parse(JSON.stringify(db)),CHIAVE);t.oncomplete=res;t.onerror=()=>rej(t.error)});
+    }else localStorage.setItem(NOME_DB,JSON.stringify(db));
+  }catch(e){alert('Attenzione: salvataggio non riuscito ('+e.message+').\nScarica subito un backup da Impostazioni.')}
+}
+
+/* ============ UTILITÀ ============ */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const oggi=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const fd=s=>s?String(s).slice(0,10).split('-').reverse().join('/'):'';
+function addMesi(iso,m){
+  if(!iso||!m) return '';
+  let [y,mo,d]=iso.split('-').map(Number); mo=mo-1+Math.round(Number(m));
+  y+=Math.floor(mo/12); mo=((mo%12)+12)%12;
+  const max=new Date(y,mo+1,0).getDate();
+  return `${y}-${String(mo+1).padStart(2,'0')}-${String(Math.min(d,max)).padStart(2,'0')}`;
+}
+function giorni(iso){if(!iso)return null;return Math.round((new Date(iso.slice(0,10)+'T00:00')-new Date(oggi()+'T00:00'))/864e5)}
+function badge(iso){
+  const g=giorni(iso);
+  if(g===null) return '<span class="badge b-n">—</span>';
+  if(g<0) return `<span class="badge b-r">${fd(iso)} · scaduta</span>`;
+  if(g<=30) return `<span class="badge b-g">${fd(iso)} · tra ${g} gg</span>`;
+  return `<span class="badge b-v">${fd(iso)}</span>`;
+}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+const cliById=id=>db.clienti.find(c=>c.id===id);
+const impById=id=>db.impianti.find(i=>i.id===id);
+const nomeCli=c=>c?(c.ragione||[c.cognome,c.nome].filter(Boolean).join(' ')||'(senza nome)'):'(cliente eliminato)';
+const descrImp=i=>i?([i.tipo,i.marca,i.modello].filter(Boolean).join(' ')+(i.matricola?' · matr. '+i.matricola:'')):'';
+const prossManut=i=>addMesi(i.ultimaManut||i.dataInstall,i.periodManut);
+const prossFumi=i=>i.periodFumi?addMesi(i.ultimaFumi||i.dataInstall,Number(i.periodFumi)*12):'';
+const tel=n=>n?`<a href="tel:${esc(n.replace(/\s/g,''))}" onclick="event.stopPropagation()">${esc(n)}</a>`:'';
+let filtro={q:'',stato:'',gg:60};
+const corr=s=>!filtro.q||s.toLowerCase().includes(filtro.q.toLowerCase());
+const wrap=(head,rows,vuotoMsg)=>rows.length?`<div class="wrap"><table class="t"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:`<div class="wrap"><div class="empty">${vuotoMsg}</div></div>`;
+
+/* ============ COSTRUTTORE MODULI ============ */
+function campi(fields,o){
+  return '<div class="grid">'+fields.map(f=>{
+    const v=o[f.k]??f.def??''; let inp;
+    if(f.t==='select') inp=`<select data-k="${f.k}">${f.opts.map(op=>{const [val,lab]=Array.isArray(op)?op:[op,op];return `<option value="${esc(val)}"${String(val)===String(v)?' selected':''}>${esc(lab)}</option>`}).join('')}</select>`;
+    else if(f.t==='textarea') inp=`<textarea data-k="${f.k}">${esc(v)}</textarea>`;
+    else inp=`<input data-k="${f.k}" type="${f.t||'text'}" value="${esc(v)}"${f.t==='number'?' step="any" inputmode="decimal"':''}${f.list?` list="${f.list}"`:''}>`;
+    return `<div class="${f.full?'full':''}"><label>${esc(f.l)}${f.req?' *':''}</label>${inp}</div>`;
+  }).join('')+'</div>';
+}
+function leggi(root,fields,o){
+  fields.forEach(f=>{const el=root.querySelector(`[data-k="${f.k}"]`);if(el)o[f.k]=f.t==='number'?(el.value===''?'':Number(el.value)):el.value.trim()});
+  return o;
+}
+function apriModal(html){$('#mbox').innerHTML=html;$('#modal').classList.add('on');$('#modal').scrollTop=0}
+function chiudi(){$('#modal').classList.remove('on');$('#mbox').innerHTML=''}
+function modulo({titolo,fields,obj,onSave,onDel,msgDel}){
+  apriModal(`<h2>${esc(titolo)}</h2><div id="mf">${campi(fields,obj)}</div><div class="mact">${onDel?'<button class="b del sx" id="mDel">Elimina</button>':''}<button class="b sec" id="mAnn">Annulla</button><button class="b" id="mOk">Salva</button></div>`);
+  $('#mAnn').onclick=chiudi;
+  if(onDel) $('#mDel').onclick=async()=>{if(confirm(msgDel||'Eliminare definitivamente?')){onDel();chiudi();await salva();render();toast('Eliminato')}};
+  $('#mOk').onclick=async()=>{
+    const o=leggi($('#mf'),fields,{...obj});
+    const manca=fields.find(f=>f.req&&!o[f.k]);
+    if(manca){alert('Compila il campo: '+manca.l);return}
+    if(onSave(o)===false) return;
+    chiudi(); await salva(); render(); toast('Salvato');
+  };
+}
+
+/* ============ CLIENTI ============ */
+const F_CLI=[{k:'cognome',l:'Cognome'},{k:'nome',l:'Nome'},{k:'ragione',l:'Ragione sociale (se azienda o condominio)',full:1},{k:'cf',l:'Codice fiscale'},{k:'piva',l:'Partita IVA'},{k:'indirizzo',l:'Indirizzo',full:1},{k:'cap',l:'CAP'},{k:'comune',l:'Comune'},{k:'prov',l:'Provincia'},{k:'telefono',l:'Telefono',t:'tel'},{k:'cellulare',l:'Cellulare',t:'tel'},{k:'email',l:'Email',t:'email'},{k:'note',l:'Note',t:'textarea',full:1}];
+function optClienti(){return [['','— scegli il cliente —'],...[...db.clienti].sort((a,b)=>nomeCli(a).localeCompare(nomeCli(b))).map(c=>[c.id,nomeCli(c)+(c.comune?' – '+c.comune:'')])]}
+function editCliente(id){
+  const c=id?cliById(id):{id:uid()};
+  const nImp=id?db.impianti.filter(i=>i.clienteId===id).length:0, nInt=id?db.interventi.filter(x=>x.clienteId===id).length:0;
+  modulo({titolo:id?'Modifica cliente':'Nuovo cliente',fields:F_CLI,obj:c,
+    onSave:o=>{
+      if(!o.cognome&&!o.ragione){alert('Inserisci almeno il cognome o la ragione sociale');return false}
+      if(id) Object.assign(c,o); else {db.clienti.push(o); vista='cliente'; param=o.id}
+    },
+    onDel:id?()=>{db.clienti=db.clienti.filter(x=>x.id!==id);db.impianti=db.impianti.filter(i=>i.clienteId!==id);db.interventi=db.interventi.filter(x=>x.clienteId!==id);vista='clienti'}:null,
+    msgDel:`Eliminare il cliente insieme ai suoi ${nImp} impianti e ${nInt} interventi?`});
+}
+function vClienti(){
+  return `<div class="bar"><input type="search" placeholder="Cerca per nome, comune, telefono, CF…" value="${esc(filtro.q)}" oninput="filtro.q=this.value;aggiornaLista()"><button class="b" onclick="editCliente()">+ Nuovo cliente</button></div><div id="lista">${listaClienti()}</div>`;
+}
+function listaClienti(){
+  const rows=[...db.clienti].sort((a,b)=>nomeCli(a).localeCompare(nomeCli(b)))
+    .filter(c=>corr([nomeCli(c),c.nome,c.comune,c.indirizzo,c.telefono,c.cellulare,c.cf,c.piva,c.email].join(' ')))
+    .map(c=>{
+      const imps=db.impianti.filter(i=>i.clienteId===c.id);
+      const sc=imps.flatMap(i=>[prossManut(i),prossFumi(i)]).filter(Boolean).sort()[0];
+      return `<tr class="cl" onclick="vai('cliente','${c.id}')"><td><b>${esc(nomeCli(c))}</b></td><td>${esc(c.comune)}</td><td>${tel(c.cellulare||c.telefono)}</td><td>${imps.length}</td><td>${sc?badge(sc):'<span class="muted">—</span>'}</td></tr>`;
+    });
+  return wrap(['Cliente','Comune','Telefono','Impianti','Prossima scadenza'],rows,db.clienti.length?'Nessun cliente trovato':'Nessun cliente. Premi “+ Nuovo cliente” per iniziare.');
+}
+function vCliente(){
+  const c=cliById(param); if(!c){vista='clienti';return vClienti()}
+  const imps=db.impianti.filter(i=>i.clienteId===c.id);
+  const ints=db.interventi.filter(x=>x.clienteId===c.id).sort((a,b)=>b.data.localeCompare(a.data));
+  const d=(l,v)=>v?`<div><span>${l}</span>${v}</div>`:'';
+  return `<div class="bar"><button class="b sec" onclick="vai('clienti')">← Clienti</button></div>
+  <div class="card"><div class="bar"><h2 style="flex:1;margin:0">${esc(nomeCli(c))}</h2><button class="b sec sm" onclick="editCliente('${c.id}')">Modifica</button></div>
+  <div class="info">${d('Indirizzo',esc([c.indirizzo,[c.cap,c.comune,c.prov&&'('+c.prov+')'].filter(Boolean).join(' ')].filter(Boolean).join(', ')))}${d('Telefono',tel(c.telefono))}${d('Cellulare',tel(c.cellulare))}${d('Email',c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'')}${d('Codice fiscale',esc(c.cf))}${d('Partita IVA',esc(c.piva))}${d('Note',esc(c.note))}</div></div>
+  <div class="bar"><b style="flex:1">Impianti (${imps.length})</b><button class="b" onclick="editImpianto(null,'${c.id}')">+ Impianto</button></div>
+  ${tabImpianti(imps,false)}
+  <div class="bar" style="margin-top:16px"><b style="flex:1">Interventi (${ints.length})</b><button class="b" onclick="editIntervento(null,{clienteId:'${c.id}',impiantoId:'${imps.length===1?imps[0].id:''}'})">+ Intervento</button></div>
+  ${tabInterventi(ints,false)}`;
+}
+
+/* ============ IMPIANTI ============ */
+const TIPI_IMP=['Caldaia','Climatizzatore','Pompa di calore','Scaldabagno','Stufa a pellet','Termocamino','Gruppo frigo','Altro'];
+const COMB=['Metano','GPL','Gasolio','Pellet','Legna','Elettrico','Altro'];
+const F_IMP=()=>[{k:'clienteId',l:'Cliente',t:'select',opts:optClienti(),req:1,full:1},{k:'tipo',l:'Tipo apparecchio',t:'select',opts:TIPI_IMP},{k:'combustibile',l:'Combustibile / alimentazione',t:'select',opts:COMB},{k:'marca',l:'Marca'},{k:'modello',l:'Modello'},{k:'matricola',l:'Matricola'},{k:'potenza',l:'Potenza (kW)',t:'number'},{k:'dataInstall',l:'Data installazione',t:'date'},{k:'locale',l:'Locale di installazione'},{k:'indirizzoImp',l:'Indirizzo impianto (se diverso dal cliente)',full:1},{k:'targa',l:'Codice catasto / targa impianto'},{k:'contratto',l:'Contratto di manutenzione',t:'select',opts:['No','Sì']},{k:'periodManut',l:'Manutenzione ogni (mesi)',t:'number',def:12},{k:'ultimaManut',l:'Ultima manutenzione',t:'date'},{k:'periodFumi',l:'Controllo efficienza / fumi ogni (anni)',t:'number',def:4},{k:'ultimaFumi',l:'Ultimo controllo fumi',t:'date'},{k:'note',l:'Note',t:'textarea',full:1}];
+function optImpianti(cid){return [['','— non specificato —'],...db.impianti.filter(i=>i.clienteId===cid).map(i=>[i.id,descrImp(i)])]}
+function editImpianto(id,cid){
+  const i=id?impById(id):{id:uid(),clienteId:cid||''};
+  modulo({titolo:id?'Modifica impianto':'Nuovo impianto',fields:F_IMP(),obj:i,
+    onSave:o=>{if(id)Object.assign(i,o);else db.impianti.push(o)},
+    onDel:id?()=>{db.impianti=db.impianti.filter(x=>x.id!==id)}:null,
+    msgDel:'Eliminare questo impianto? Gli interventi già registrati restano.'});
+}
+function tabImpianti(imps,conCliente){
+  const rows=imps.map(i=>{const c=cliById(i.clienteId)||{};return `<tr class="cl" onclick="editImpianto('${i.id}')">${conCliente?`<td><b>${esc(nomeCli(c))}</b><br><span class="muted">${esc(c.comune||'')}</span></td>`:''}<td>${esc(descrImp(i))}<br><span class="muted">${esc([i.combustibile,i.potenza&&i.potenza+' kW',i.contratto==='Sì'&&'con contratto'].filter(Boolean).join(' · '))}</span></td><td>${badge(prossManut(i))}</td><td>${i.periodFumi?badge(prossFumi(i)):'<span class="muted">—</span>'}</td><td><button class="b sm" onclick="event.stopPropagation();editIntervento(null,{clienteId:'${i.clienteId}',impiantoId:'${i.id}'})">Intervento</button></td></tr>`});
+  return wrap([...(conCliente?['Cliente']:[]),'Apparecchio','Prossima manutenzione','Prossimo controllo fumi',''],rows,'Nessun impianto');
+}
+function vImpianti(){
+  return `<div class="bar"><input type="search" placeholder="Cerca per cliente, marca, modello, matricola…" value="${esc(filtro.q)}" oninput="filtro.q=this.value;aggiornaLista()"><button class="b" onclick="editImpianto()">+ Nuovo impianto</button></div><div id="lista">${listaImpianti()}</div>`;
+}
+function listaImpianti(){
+  const imps=db.impianti.filter(i=>{const c=cliById(i.clienteId)||{};return corr([nomeCli(c),c.comune,descrImp(i),i.targa,i.combustibile].join(' '))})
+    .sort((a,b)=>nomeCli(cliById(a.clienteId)).localeCompare(nomeCli(cliById(b.clienteId))));
+  return tabImpianti(imps,true);
+}
+
+/* ============ INTERVENTI ============ */
+const TIPI_INT=['Manutenzione ordinaria','Manutenzione + analisi fumi','Controllo efficienza (analisi fumi)','Riparazione / guasto','Prima accensione','Installazione','Sopralluogo','Altro'];
+const F_INT=cid=>[{k:'data',l:'Data',t:'date',req:1},{k:'stato',l:'Stato',t:'select',opts:['Aperto','Chiuso']},{k:'clienteId',l:'Cliente',t:'select',opts:optClienti(),req:1,full:1},{k:'impiantoId',l:'Impianto / apparecchio',t:'select',opts:optImpianti(cid),full:1},{k:'tipo',l:'Tipo intervento',t:'select',opts:TIPI_INT},{k:'tecnico',l:'Tecnico',list:'dl-tecnici'},{k:'oraInizio',l:'Ora inizio',t:'time'},{k:'oraFine',l:'Ora fine',t:'time'},{k:'richiesta',l:'Richiesta / difetto segnalato',t:'textarea',full:1},{k:'eseguito',l:'Lavori eseguiti',t:'textarea',full:1},{k:'note',l:'Note e prescrizioni',t:'textarea',full:1}];
+const F_FUMI=[{k:'tamb',l:'T. ambiente (°C)',t:'number'},{k:'tfumi',l:'T. fumi (°C)',t:'number'},{k:'o2',l:'O₂ (%)',t:'number'},{k:'co2',l:'CO₂ (%)',t:'number'},{k:'co',l:'CO corretto (ppm)',t:'number'},{k:'rend',l:'Rendimento (%)',t:'number'},{k:'tiraggio',l:'Tiraggio (Pa)',t:'number'},{k:'esito',l:'Esito',t:'select',opts:['','Conforme','Non conforme']}];
+let MAT=[], FIRMA={cambiata:false,vuota:true};
+
+function editIntervento(id,pre={}){
+  const nuovo=!id;
+  const it=id?JSON.parse(JSON.stringify(db.interventi.find(x=>x.id===id))):{id:uid(),data:oggi(),stato:'Aperto',tipo:TIPI_INT[0],clienteId:pre.clienteId||'',impiantoId:pre.impiantoId||'',tecnico:db.tecnici[0]||'',materiale:[],fumi:{}};
+  if(pre.tipo) it.tipo=pre.tipo;
+  if(!it.fumi) it.fumi={};
+  MAT=(it.materiale||[]).map(r=>({...r}));
+  const F=F_INT(it.clienteId);
+  apriModal(`<h2>${nuovo?'Nuovo intervento':'Intervento n. '+esc(it.numero)}</h2>
+  <div id="mf">${campi(F,it)}</div>
+  <fieldset><legend>Materiale utilizzato</legend>
+    <table class="mat"><tbody id="matBody"></tbody></table>
+    <div class="bar" style="margin:8px 0 0"><button class="b sec sm" onclick="MAT.push({d:'',q:1,um:'pz'});disegnaMat()">+ Riga</button><button class="b sec sm" onclick="$('#impPanel').style.display='block'">Importa lista materiale</button></div>
+    <div id="impPanel"><p class="muted" style="margin:4px 0">Incolla la lista (una riga per articolo, es. <i>Curva rame 22 90°;4;pz</i>) oppure scegli un file .csv / .txt / .json esportato dal programma di disegno.</p>
+      <textarea id="impTxt" placeholder="descrizione;quantità;um"></textarea>
+      <div class="bar" style="margin-top:6px"><input type="file" id="impFile" accept=".csv,.txt,.json" style="flex:1"><button class="b sm" onclick="importaMat()">Aggiungi al materiale</button></div></div>
+  </fieldset>
+  <fieldset><legend><label><input type="checkbox" id="fEseg" ${it.fumi.eseguita?'checked':''}> Analisi di combustione eseguita</label></legend>
+    <div id="ff" class="grid4">${campi(F_FUMI,it.fumi).replace('<div class="grid">','<div class="grid grid4">')}</div>
+  </fieldset>
+  <fieldset><legend>Firma del cliente</legend>
+    <canvas class="firma" id="firma" width="700" height="160"></canvas>
+    <div class="bar" style="margin:6px 0 0"><span class="muted" style="flex:1">Firma con il dito o il mouse nel riquadro</span><button class="b sec sm" onclick="cancellaFirma()">Cancella firma</button></div>
+  </fieldset>
+  <div class="mact">${nuovo?'':'<button class="b del sx" id="mDel">Elimina</button>'}<button class="b sec" onclick="chiudi()">Annulla</button><button class="b sec" id="mPrint">Salva e stampa</button><button class="b" id="mOk">Salva</button></div>`);
+  disegnaMat(); initFirma(it.firma);
+  $('#mf [data-k=clienteId]').onchange=e=>{$('#mf [data-k=impiantoId]').innerHTML=optImpianti(e.target.value).map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')};
+  $('#mf [data-k=tipo]').onchange=e=>{if(/fumi/i.test(e.target.value))$('#fEseg').checked=true};
+  if(!nuovo) $('#mDel').onclick=async()=>{if(confirm('Eliminare questo intervento?')){db.interventi=db.interventi.filter(x=>x.id!==id);chiudi();await salva();render();toast('Eliminato')}};
+  const salvaInt=async stampaDopo=>{
+    const o=leggi($('#mf'),F,it);
+    if(!o.clienteId){alert('Scegli il cliente');return}
+    if(!o.data){alert('Inserisci la data');return}
+    o.fumi=leggi($('#ff'),F_FUMI,{...it.fumi}); o.fumi.eseguita=$('#fEseg').checked;
+    o.materiale=MAT.filter(r=>String(r.d).trim()).map(r=>({d:String(r.d).trim(),q:Number(String(r.q).replace(',','.'))||0,um:r.um||'pz'}));
+    if(FIRMA.cambiata) o.firma=FIRMA.vuota?'':$('#firma').toDataURL('image/png');
+    if(nuovo){const anno=o.data.slice(0,4);db.numeri[anno]=(db.numeri[anno]||0)+1;o.numero=`${db.numeri[anno]}/${anno}`;db.interventi.push(o)}
+    else{const k=db.interventi.findIndex(x=>x.id===o.id);db.interventi[k]=o}
+    aggiornaImpianto(o);
+    chiudi(); await salva(); render(); toast('Intervento salvato');
+    if(stampaDopo) stampa(o);
+  };
+  $('#mOk').onclick=()=>salvaInt(false);
+  $('#mPrint').onclick=()=>salvaInt(true);
+}
+function aggiornaImpianto(o){
+  if(o.stato!=='Chiuso'||!o.impiantoId) return;
+  const i=impById(o.impiantoId); if(!i) return;
+  if(/manutenzione/i.test(o.tipo)&&(!i.ultimaManut||o.data>i.ultimaManut)) i.ultimaManut=o.data;
+  if((o.fumi?.eseguita||/fumi/i.test(o.tipo))&&(!i.ultimaFumi||o.data>i.ultimaFumi)) i.ultimaFumi=o.data;
+}
+function disegnaMat(){
+  $('#matBody').innerHTML=(MAT.length?`<tr><td class="muted">Descrizione</td><td class="muted" style="width:90px">Q.tà</td><td class="muted" style="width:80px">U.m.</td><td style="width:36px"></td></tr>`:'')+
+  (MAT.length?MAT.map((r,n)=>`<tr><td><input value="${esc(r.d)}" oninput="MAT[${n}].d=this.value"></td><td><input value="${esc(r.q)}" inputmode="decimal" oninput="MAT[${n}].q=this.value"></td><td><input value="${esc(r.um)}" oninput="MAT[${n}].um=this.value"></td><td><button class="b del sm" title="Togli riga" onclick="MAT.splice(${n},1);disegnaMat()">✕</button></td></tr>`).join(''):'<tr><td class="muted">Nessun materiale inserito</td></tr>');
+}
+function parseMateriale(txt){
+  txt=String(txt||'').trim(); if(!txt) return [];
+  try{
+    const j=JSON.parse(txt); const arr=Array.isArray(j)?j:(j.materiale||j.lista||j.items||[]);
+    return arr.map(r=>({d:String(r.descrizione??r.desc??r.nome??r.articolo??r.d??''),q:Number(r.quantita??r['quantità']??r.qta??r.q??1)||1,um:String(r.um??r.unita??r['unità']??'pz')})).filter(r=>r.d);
+  }catch(e){}
+  return txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    const p=l.split(/\t|;/).map(s=>s.trim().replace(/^"|"$/g,'')).filter(s=>s!=='');
+    if(p.length===1){const m=l.match(/^(\d+(?:[.,]\d+)?)\s*(?:x\s+)?(.+)$/i);return m?{d:m[2],q:Number(m[1].replace(',','.')),um:'pz'}:{d:l,q:1,um:'pz'}}
+    const iq=p.findIndex(s=>/^\d+(?:[.,]\d+)?$/.test(s));
+    if(iq<0&&/descriz/i.test(l)) return null;
+    const q=iq>=0?Number(p[iq].replace(',','.')):1;
+    const rest=p.filter((_,k)=>k!==iq);
+    const um=rest.length>1&&rest[rest.length-1].length<=4?rest.pop():'pz';
+    return {d:rest.join(' '),q,um};
+  }).filter(r=>r&&r.d);
+}
+function importaMat(){
+  const add=t=>{const r=parseMateriale(t);if(!r.length){alert('Non ho trovato articoli da importare');return}MAT.push(...r);disegnaMat();$('#impTxt').value='';$('#impFile').value='';$('#impPanel').style.display='none';toast(r.length+' articoli aggiunti')};
+  const f=$('#impFile').files[0];
+  if(f){const rd=new FileReader();rd.onload=()=>add(rd.result);rd.readAsText(f)}else add($('#impTxt').value);
+}
+function initFirma(src){
+  const cv=$('#firma'),ctx=cv.getContext('2d');
+  ctx.lineWidth=2.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#000';
+  FIRMA={cambiata:false,vuota:!src};
+  if(src&&String(src).startsWith('data:image/')){const im=new Image();im.onload=()=>ctx.drawImage(im,0,0,cv.width,cv.height);im.src=src}
+  let giu=false;
+  const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  cv.onpointerdown=e=>{giu=true;cv.setPointerCapture(e.pointerId);const [x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.1,y+.1);ctx.stroke();FIRMA.cambiata=true;FIRMA.vuota=false};
+  cv.onpointermove=e=>{if(!giu)return;const [x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke()};
+  cv.onpointerup=cv.onpointercancel=()=>{giu=false};
+}
+function cancellaFirma(){const cv=$('#firma');cv.getContext('2d').clearRect(0,0,cv.width,cv.height);FIRMA.cambiata=true;FIRMA.vuota=true}
+function durata(it){
+  if(!it.oraInizio||!it.oraFine) return '';
+  const m=t=>{const [h,mi]=t.split(':').map(Number);return h*60+mi};
+  let d=m(it.oraFine)-m(it.oraInizio); if(d<=0) return '';
+  return Math.floor(d/60)+'h '+String(d%60).padStart(2,'0')+'m';
+}
+function tabInterventi(ints,conCliente){
+  const rows=ints.map(x=>{const c=cliById(x.clienteId);return `<tr class="cl" onclick="editIntervento('${x.id}')"><td><b>${esc(x.numero)}</b><br><span class="muted">${fd(x.data)}</span></td>${conCliente?`<td>${esc(nomeCli(c))}</td>`:''}<td>${esc(x.tipo)}<br><span class="muted">${esc(descrImp(impById(x.impiantoId)))}</span></td><td>${esc(x.tecnico)}</td><td><span class="badge ${x.stato==='Chiuso'?'b-v':'b-g'}">${esc(x.stato)}</span></td><td><button class="b sec sm" onclick="event.stopPropagation();stampaId('${x.id}')">Stampa</button></td></tr>`});
+  return wrap(['N° / data',...(conCliente?['Cliente']:[]),'Tipo / apparecchio','Tecnico','Stato',''],rows,'Nessun intervento');
+}
+function vInterventi(){
+  return `<div class="bar"><input type="search" placeholder="Cerca per cliente, numero, tecnico, descrizione…" value="${esc(filtro.q)}" oninput="filtro.q=this.value;aggiornaLista()">
+  <select style="width:auto" onchange="filtro.stato=this.value;aggiornaLista()"><option value="">Tutti</option><option value="Aperto"${filtro.stato==='Aperto'?' selected':''}>Aperti</option><option value="Chiuso"${filtro.stato==='Chiuso'?' selected':''}>Chiusi</option></select>
+  <button class="b" onclick="editIntervento()">+ Nuovo intervento</button></div><div id="lista">${listaInterventi()}</div>`;
+}
+function listaInterventi(){
+  const ints=db.interventi.filter(x=>(!filtro.stato||x.stato===filtro.stato)&&corr([x.numero,nomeCli(cliById(x.clienteId)),x.tecnico,x.tipo,x.richiesta,x.eseguito,descrImp(impById(x.impiantoId))].join(' ')))
+    .sort((a,b)=>b.data.localeCompare(a.data)||String(b.numero).localeCompare(String(a.numero),undefined,{numeric:true}));
+  return tabInterventi(ints,true);
+}
+
+/* ============ STAMPA RAPPORTINO ============ */
+function stampaId(id){stampa(db.interventi.find(x=>x.id===id))}
+function stampa(it){
+  const c=cliById(it.clienteId)||{},i=impById(it.impiantoId),a=db.azienda,f=it.fumi||{};
+  const riga=(l,v)=>v?`<tr><th style="width:30%">${esc(l)}</th><td>${esc(v)}</td></tr>`:'';
+  const dur=durata(it);
+  const mat=(it.materiale||[]).length?`<h3>Materiale utilizzato</h3><table><tr><th>Descrizione</th><th style="width:15%">Q.tà</th><th style="width:12%">U.m.</th></tr>${it.materiale.map(r=>`<tr><td>${esc(r.d)}</td><td>${esc(String(r.q).replace('.',','))}</td><td>${esc(r.um)}</td></tr>`).join('')}</table>`:'';
+  const fumi=f.eseguita?`<h3>Analisi di combustione</h3><table><tr>${F_FUMI.map(x=>`<th>${esc(x.l)}</th>`).join('')}</tr><tr>${F_FUMI.map(x=>`<td>${esc(String(f[x.k]??'').replace('.',','))}</td>`).join('')}</tr></table>`:'';
+  const firma=it.firma&&String(it.firma).startsWith('data:image/')?`<img src="${esc(it.firma)}" alt="firma">`:'';
+  $('#stampa').innerHTML=`<div class="rh"><div><b style="font-size:13pt">${esc(a.ragione||'')}</b><br>${esc(a.indirizzo)}<br>${esc([a.piva&&'P.IVA '+a.piva,a.telefono&&'Tel. '+a.telefono,a.email].filter(Boolean).join(' – '))}${a.abilitazione?'<br>'+esc(a.abilitazione):''}</div><div style="text-align:right;white-space:nowrap"><b style="font-size:12pt">RAPPORTO DI INTERVENTO</b><br>N. ${esc(it.numero||'')}<br>del ${fd(it.data)}</div></div>
+  <h3>Cliente</h3><table>${riga('Nominativo',nomeCli(c))}${riga('Indirizzo',[c.indirizzo,[c.cap,c.comune,c.prov&&'('+c.prov+')'].filter(Boolean).join(' ')].filter(Boolean).join(', '))}${riga('Telefono',[c.telefono,c.cellulare].filter(Boolean).join(' / '))}${riga('C.F. / P.IVA',[c.cf,c.piva].filter(Boolean).join(' / '))}</table>
+  ${i?`<h3>Apparecchio</h3><table>${riga('Apparecchio',[i.tipo,i.marca,i.modello].filter(Boolean).join(' '))}${riga('Matricola',i.matricola)}${riga('Combustibile / potenza',[i.combustibile,i.potenza&&i.potenza+' kW'].filter(Boolean).join(' – '))}${riga('Ubicazione',[i.indirizzoImp,i.locale].filter(Boolean).join(' – '))}${riga('Codice catasto',i.targa)}</table>`:''}
+  <h3>Intervento</h3><table>${riga('Tipo',it.tipo)}${riga('Tecnico',it.tecnico)}${riga('Orario',[it.oraInizio,it.oraFine].filter(Boolean).join(' – ')+(dur?' ('+dur+')':''))}${riga('Richiesta / difetto',it.richiesta)}${riga('Lavori eseguiti',it.eseguito)}${riga('Note e prescrizioni',it.note)}${riga('Stato',it.stato)}</table>
+  ${mat}${fumi}
+  <div class="firme"><div>Il tecnico<br>${esc(it.tecnico||'')}</div><div>Firma del cliente${firma}</div></div>`;
+  document.body.classList.add('stampa');
+  setTimeout(()=>window.print(),60);
+}
+window.addEventListener('afterprint',()=>document.body.classList.remove('stampa'));
+
+/* ============ SCADENZE ============ */
+function scadenzeTutte(){
+  const r=[];
+  db.impianti.forEach(i=>{const m=prossManut(i);if(m)r.push({i,cosa:'Manutenzione',tipo:'Manutenzione ordinaria',data:m});const f=prossFumi(i);if(f)r.push({i,cosa:'Controllo fumi',tipo:'Controllo efficienza (analisi fumi)',data:f})});
+  return r.sort((a,b)=>a.data.localeCompare(b.data));
+}
+const stat=(n,l,col)=>`<div class="stat"><b${col?` style="color:${col}"`:''}>${n}</b><span>${l}</span></div>`;
+function vScadenze(){
+  const tutte=scadenzeTutte();
+  const scad=tutte.filter(s=>giorni(s.data)<0).length, pross=tutte.filter(s=>{const g=giorni(s.data);return g>=0&&g<=30}).length;
+  const aperti=db.interventi.filter(x=>x.stato!=='Chiuso').length;
+  const gb=db.ultimoBackup?-giorni(db.ultimoBackup):null;
+  const avviso=db.clienti.length&&(gb===null||gb>14)?`<div class="card avviso">⚠️ ${gb===null?'Non hai ancora fatto un backup.':'Ultimo backup '+gb+' giorni fa.'} I dati sono salvati solo in questo browser. <button class="b sm" onclick="scaricaBackup()">Scarica backup ora</button></div>`:'';
+  const benvenuto=!db.azienda.ragione?`<div class="card">👋 Primo avvio: inserisci i dati della tua ditta in <a href="#" onclick="vai('impostazioni');return false">Impostazioni</a>, così compaiono sui rapportini.</div>`:'';
+  return `${benvenuto}${avviso}<div class="stats">${stat(db.clienti.length,'Clienti')}${stat(db.impianti.length,'Impianti')}${stat(scad,'Scadenze superate','var(--rosso)')}${stat(pross,'In scadenza entro 30 gg','var(--giallo)')}${stat(aperti,'Interventi aperti')}</div>
+  <div class="bar"><b style="flex:1">Manutenzioni e controlli fumi</b><select style="width:auto" onchange="filtro.gg=+this.value;aggiornaLista()">${[30,60,90,180,365].map(g=>`<option value="${g}"${filtro.gg===g?' selected':''}>scadute + prossimi ${g} giorni</option>`).join('')}</select></div>
+  <div id="lista">${listaScadenze()}</div>`;
+}
+function listaScadenze(){
+  const rows=scadenzeTutte().filter(s=>giorni(s.data)<=filtro.gg).map(s=>{const c=cliById(s.i.clienteId)||{};
+    return `<tr class="cl" onclick="vai('cliente','${s.i.clienteId}')"><td>${badge(s.data)}</td><td>${s.cosa}</td><td><b>${esc(nomeCli(c))}</b><br><span class="muted">${esc([c.indirizzo,c.comune].filter(Boolean).join(', '))}</span></td><td>${tel(c.cellulare||c.telefono)}</td><td>${esc(descrImp(s.i))}</td><td><button class="b sm" onclick="event.stopPropagation();editIntervento(null,{clienteId:'${s.i.clienteId}',impiantoId:'${s.i.id}',tipo:'${s.tipo}'})">Intervento</button></td></tr>`});
+  return wrap(['Scadenza','Cosa','Cliente','Telefono','Apparecchio',''],rows,db.impianti.length?'Nessuna scadenza nel periodo scelto 👍':'Nessun impianto inserito');
+}
+
+/* ============ IMPOSTAZIONI E BACKUP ============ */
+const F_AZ=[{k:'ragione',l:'Ragione sociale',full:1},{k:'indirizzo',l:'Indirizzo completo',full:1},{k:'piva',l:'Partita IVA'},{k:'telefono',l:'Telefono'},{k:'email',l:'Email'},{k:'abilitazione',l:'Abilitazione / iscrizione (es. CCIAA, F-gas)'}];
+function vImpostazioni(){
+  const kb=Math.round(new Blob([JSON.stringify(db)]).size/1024);
+  return `<div class="card"><h2>Dati della ditta (compaiono sul rapportino)</h2><div id="az">${campi(F_AZ,db.azienda)}</div><div class="mact"><button class="b" onclick="salvaAzienda()">Salva dati ditta</button></div></div>
+  <div class="card"><h2>Tecnici</h2><p class="muted" style="margin-top:0">Un nome per riga. Il primo viene proposto nei nuovi interventi.</p><textarea id="tecnici">${esc(db.tecnici.join('\n'))}</textarea><div class="mact"><button class="b" onclick="salvaTecnici()">Salva tecnici</button></div></div>
+  <div class="card"><h2>Backup dei dati</h2>
+  <p class="muted" style="margin-top:0">I dati stanno solo in questo browser (${kb} KB, ${MODO==='indexeddb'?'IndexedDB':'localStorage'}). Se cancelli i dati di navigazione o cambi PC li perdi: scarica un backup regolarmente e conservalo (chiavetta, Drive, email). Ultimo backup: <b>${db.ultimoBackup?fd(db.ultimoBackup):'mai'}</b>.</p>
+  <div class="bar"><button class="b" onclick="scaricaBackup()">⬇ Scarica backup</button><label class="b sec" style="display:inline-block;padding:8px 14px;border:1px solid var(--blu2);border-radius:6px;cursor:pointer">⬆ Ripristina da backup<input type="file" accept=".json" style="display:none" onchange="ripristina(this)"></label><button class="b sec" onclick="esportaCsv()">Esporta impianti e scadenze (Excel)</button></div></div>
+  <div class="card"><h2>Zona pericolosa</h2><button class="b del" onclick="cancellaTutto()">Cancella tutti i dati</button></div>`;
+}
+async function salvaAzienda(){leggi($('#az'),F_AZ,db.azienda);await salva();toast('Dati ditta salvati')}
+async function salvaTecnici(){db.tecnici=$('#tecnici').value.split('\n').map(s=>s.trim()).filter(Boolean);await salva();render();toast('Tecnici salvati')}
+function scarica(nome,testo,tipo){const b=new Blob([testo],{type:tipo});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+async function scaricaBackup(){db.ultimoBackup=new Date().toISOString();await salva();scarica(`backup-assistenze-${oggi()}.json`,JSON.stringify(db),'application/json');render();toast('Backup scaricato')}
+function ripristina(input){
+  const f=input.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=async()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!Array.isArray(d.clienti)) throw new Error('il file non è un backup di questo programma');
+      if(!confirm(`Il backup contiene ${d.clienti.length} clienti, ${(d.impianti||[]).length} impianti e ${(d.interventi||[]).length} interventi.\n\nSostituire TUTTI i dati attuali?`)){input.value='';return}
+      db=Object.assign(vuoto(),d); await salva(); toast('Backup ripristinato'); vai('scadenze');
+    }catch(e){alert('Impossibile leggere il backup: '+e.message)}
+    input.value='';
+  };
+  r.readAsText(f);
+}
+function csv(rows){return '﻿'+rows.map(r=>r.map(v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n')}
+function esportaCsv(){
+  const rows=[['Cliente','Indirizzo','Comune','Telefono','Apparecchio','Marca','Modello','Matricola','Combustibile','kW','Contratto','Ultima manutenzione','Prossima manutenzione','Ultimo controllo fumi','Prossimo controllo fumi']];
+  db.impianti.forEach(i=>{const c=cliById(i.clienteId)||{};rows.push([nomeCli(c),c.indirizzo,c.comune,c.cellulare||c.telefono,i.tipo,i.marca,i.modello,i.matricola,i.combustibile,i.potenza,i.contratto,fd(i.ultimaManut),fd(prossManut(i)),fd(i.ultimaFumi),fd(prossFumi(i))])});
+  scarica(`impianti-${oggi()}.csv`,csv(rows),'text/csv');
+}
+async function cancellaTutto(){
+  if(!confirm('Cancellare TUTTI i clienti, impianti e interventi?'))return;
+  if(prompt('Per confermare scrivi CANCELLA')!=='CANCELLA')return;
+  db=vuoto(); await salva(); vai('scadenze'); toast('Dati cancellati');
+}
+
+/* ============ NAVIGAZIONE ============ */
+let vista='scadenze', param=null;
+const VISTE={scadenze:vScadenze,clienti:vClienti,cliente:vCliente,impianti:vImpianti,interventi:vInterventi,impostazioni:vImpostazioni};
+const LISTE={scadenze:listaScadenze,clienti:listaClienti,impianti:listaImpianti,interventi:listaInterventi};
+function vai(v,p=null){vista=v;param=p;filtro.q='';render();window.scrollTo(0,0)}
+function aggiornaLista(){const el=$('#lista');if(el&&LISTE[vista])el.innerHTML=LISTE[vista]()}
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===(vista==='cliente'?'clienti':vista)));
+  $('main').innerHTML=VISTE[vista]();
+  $('#dl-tecnici').innerHTML=db.tecnici.map(t=>`<option value="${esc(t)}">`).join('');
+}
+(async()=>{
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  db=await carica(); render();
+})();
+</script>
+</body>
+</html>
